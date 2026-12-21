@@ -57,3 +57,44 @@
 .audio-bottom{display:flex;gap:10px;margin-top:16px}.audio-bottom button{flex:1;min-height:43px}
 .audio-note{color:var(--muted);font-size:13px;margin:12px 0 0;line-height:1.5}
 @media(max-width:530px){.audio-volume-row{gap:7px}.audio-volume-row button{width:40px}.audio-now{padding:10px}.audio-channel{padding:11px 0}.audio-channel-head{gap:8px}}
+
+/* V5: aligned controls, front-facing equipment, connected class trees, region atlas */
+@media(max-width:650px){
+ .handheld-pad{--pad-key:44px;position:absolute;left:4%;top:0;display:grid;grid-template:repeat(3,var(--pad-key))/repeat(3,var(--pad-key));gap:3px;width:max-content;height:max-content}
+ .handheld-pad button,.handheld-pad .dpad-center{position:static;display:grid;place-items:center;width:var(--pad-key);height:var(--pad-key);transform:none!important;border-radius:7px}
+ .handheld-pad .up{grid-area:1/2}.handheld-pad .left{grid-area:2/1}.handheld-pad .right{grid-area:2/3}.handheld-pad .down{grid-area:3/2}
+ .handheld-pad .dpad-center{grid-area:2/2;background:#333c2e;color:#938c70;border:1px solid #626953;box-shadow:inset 0 0 0 4px #2b3327}
+ .handheld-pad button:active{background:#5b6550;box-shadow:inset 0 2px 4px #171b12;transform:translateY(1px)!important}
+ .sound-unlock{font-size:10px;max-width:58px;line-height:1.2;padding:5px 4px;color:var(--gold)}
+}
+@media(max-width:370px){.handheld-pad{--pad-key:40px;left:2%}}
+.zone-tools{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.zone-tools button{font-size:11px;padding:4px 8px;color:#d9ccaa}
+.context-hint{font-size:10px;color:var(--muted);display:block;margin-top:8px}
+.context .context-actions{gap:5px}.context p{margin:4px 0 9px}
+.equipment-panel{display:grid;grid-template-columns:minmax(78px,1fr) minmax(85px,144px) minmax(78px,1fr);grid-template-rows:repeat(3,minmax(88px,auto)) auto;gap:8px;align-items:center;min-height:0;padding:12px}
+#equipSlots{display:contents}.equipment-panel .slot{width:100%;max-width:none;min-height:85px;align-self:stretch;justify-self:stretch;margin:0!important;padding:6px 3px;gap:4px;background:#161a13}
+.equipment-panel .slot[data-slot=weapon]{grid-area:1/1}
+.equipment-panel .slot[data-slot=head]{grid-area:1/3}
+.equipment-panel .slot[data-slot=chest]{grid-area:2/1}
+.equipment-panel .slot[data-slot=accessory]{grid-area:2/3}
+.equipment-panel .slot[data-slot=feet]{grid-area:3/1}
+.equipment-panel #paperdoll{grid-column:2;grid-row:1/4;width:100%;max-width:144px;height:auto;margin:0;align-self:center}
+.equip-summary{grid-column:1/-1;grid-row:4;margin:0;padding:6px}
+.item-pixel{width:38px;height:38px;object-fit:contain;display:block;image-rendering:pixelated}
+.slot .item-pixel{width:44px;height:44px}
+.slot span{font-size:11px;line-height:1.15;overflow-wrap:anywhere}
+.grade-common{color:#e7e6d9!important}.grade-uncommon{color:#9cce8e!important}.grade-rare{color:#83baff!important}.grade-epic{color:#cb9cf1!important}.grade-legendary{color:#ffc16c!important}.grade-empty{color:var(--muted)!important}
+.skill-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:18px}.skill-tabs button{font-weight:700;padding:10px 5px}
+.tree-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tree-row.capstone{grid-template-columns:repeat(3,minmax(0,1fr))}.capstone .skill-node{grid-column:2}
+.tree-row .skill-node{min-height:139px;gap:5px;justify-content:flex-start;padding:10px 6px}
+.tree-connector{height:30px;display:grid;grid-template-columns:repeat(3,1fr);position:relative;gap:12px}
+.tree-connector i{position:relative;width:2px;height:100%;background:#847a54;justify-self:center}
+.tree-connector.cross:after,.tree-connector.converge:after{content:"";height:2px;background:#847a54;position:absolute;left:16.5%;right:16.5%;top:50%}
+.tree-connector.converge i:first-child,.tree-connector.converge i:last-child{height:50%}
+.rank-pips{display:flex;gap:4px;margin-top:auto}.rank-pips i{height:5px;width:13px;border-radius:2px;background:#48473a}.rank-pips .filled{background:#e5c17d}
+.skill-requirements{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;font-size:10px;line-height:1.2}.skill-requirements span{border:1px solid #625a43;border-radius:3px;padding:2px 4px}.req-unmet{color:#f1ada2;border-color:#9f5550!important}.req-met{color:#a8d29a;border-color:#55724e!important}
+.skill-node.locked:disabled{opacity:.92}.skill-node.maxed:disabled{opacity:1}.skill-node.maxed{background:#233224;border-color:#83a773}
+.battle-rewards{margin-top:10px}.reward-totals{display:flex;gap:9px;flex-wrap:wrap}.reward-totals>div{flex:1;background:#181d15;border:1px solid #4a503d;padding:8px;border-radius:5px;text-align:center}.reward-totals strong{display:block;font-size:24px;color:var(--gold)}.reward-totals small{color:var(--muted);font-size:12px}.reward-items{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.reward-item{display:flex;align-items:center;background:#181d15;border:1px solid #4a503d;border-radius:4px;gap:4px;padding:2px 8px 2px 3px;font-size:12px}.reward-item .item-pixel{width:30px;height:30px}
+.region-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.map-region{min-height:72px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:repeating-linear-gradient(135deg,#223223,#223223 5px,#283a29 5px,#283a29 10px);border:1px solid #485b42;border-radius:4px;color:#c8ccb7;padding:5px 2px}.map-region span{font-size:20px;color:#839a70}.map-region strong{font-size:12px;line-height:1.2}.map-region small{font-size:9px;color:var(--gold)}.map-region.here{border:2px solid var(--gold);background:#47442b}.map-region.visited span{color:#d2c899}.map-destination{font-size:12px;color:var(--muted)}
+@media(max-width:530px){.tree-row{gap:5px}.tree-connector{gap:5px;height:26px}.tree-row .skill-node{padding:8px 3px;min-height:145px;gap:4px}.skill-requirements{font-size:9px;gap:2px}.skill-requirements span{padding:2px}.tree-row .skill-node strong{font-size:12px}.rank-pips i{width:10px}.class-heading{align-items:center}.skill-tip{margin-bottom:10px}.skill-panel{padding:8px}.skill-tabs{gap:4px}}

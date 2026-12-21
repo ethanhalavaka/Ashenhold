@@ -1,7 +1,7 @@
 'use strict';
 /* All melodies and effects are original, synthesized in the browser. */
 (() => {
- const KEY='ashenhold-audio-v1', defaults={muted:false,music:true,effects:true,musicVolume:35,effectsVolume:55};
+ const KEY='ashenhold-audio-v1', defaults={muted:false,music:true,effects:true,musicVolume:55,effectsVolume:75};
  const bounded=n=>Math.max(0,Math.min(100,Number.isFinite(+n)?+n:0));
  let prefs={...defaults};try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){for(const k of ['muted','music','effects'])if(typeof saved[k]==='boolean')prefs[k]=saved[k];for(const k of ['musicVolume','effectsVolume'])if(Number.isFinite(saved[k]))prefs[k]=bounded(saved[k]);}}catch{}
  // Eight eighth-notes per measure. "-" is a rest; "~" sustains the preceding note.
@@ -48,12 +48,12 @@
  const scheduledMusic=new Set(),scheduledFx=new Set();
  function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}}
  function level(node,value){if(!node||!ctx)return;try{node.gain.cancelScheduledValues(ctx.currentTime);node.gain.setTargetAtTime(value,ctx.currentTime,.035)}catch{}}
- function gains(){level(master,prefs.muted||hidden?0:.85);level(musicGain,prefs.music?prefs.musicVolume/100:0);level(fxGain,prefs.effects?prefs.effectsVolume/100:0)}
+ function gains(){level(master,prefs.muted||hidden?0:1);level(musicGain,prefs.music?prefs.musicVolume/100:0);level(fxGain,prefs.effects?prefs.effectsVolume/100:0)}
  function makeContext(){
   if(ctx)return true;
-  try{const C=window.AudioContext||window.webkitAudioContext;if(!C){available=false;return false}ctx=new C();master=ctx.createGain();master.gain.value=0;musicGain=ctx.createGain();fxGain=ctx.createGain();
+  try{if(typeof navigator!=='undefined'&&navigator.audioSession)try{navigator.audioSession.type='playback'}catch{}const C=window.AudioContext||window.webkitAudioContext;if(!C){available=false;return false}ctx=new C();master=ctx.createGain();master.gain.value=0;musicGain=ctx.createGain();fxGain=ctx.createGain();
    musicGain.connect(master);fxGain.connect(master);master.connect(ctx.destination);const count=Math.floor(ctx.sampleRate*.5);noiseBuffer=ctx.createBuffer(1,count,ctx.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<count;i++)data[i]=Math.random()*2-1;
-   ctx.onstatechange=()=>{if(ctx.state==='running')sync();else pauseMusic()};gains();return true;
+   ctx.onstatechange=()=>{if(ctx.state==='running')sync();else pauseMusic();if(typeof Event!=='undefined')window.dispatchEvent?.(new Event('ashen-audio-state'))};gains();return true;
   }catch{available=false;return false}
  }
  const ready=()=>ctx&&ctx.state==='running'&&!hidden;
@@ -89,7 +89,7 @@
   if(!makeContext())return Promise.resolve(false);
   if(ctx.state==='running'){sync();return Promise.resolve(true)}
   // Resume is invoked synchronously within the first real user interaction (including iOS touch).
-  if(!unlockPending){try{unlockPending=Promise.resolve(ctx.resume()).then(()=>{unlockPending=null;sync();return ctx.state==='running'}).catch(()=>{unlockPending=null;return false})}catch{return Promise.resolve(false)}}return unlockPending;
+  if(!unlockPending){try{const wake=ctx.createOscillator(),gain=ctx.createGain();gain.gain.value=.0001;wake.connect(gain);gain.connect(ctx.destination);wake.start();wake.stop(ctx.currentTime+.05);unlockPending=Promise.resolve(ctx.resume()).then(()=>{unlockPending=null;sync();return ctx.state==='running'}).catch(()=>{unlockPending=null;return false})}catch{return Promise.resolve(false)}}return unlockPending;
  }
  function setScene(id){if(scene!==id){scene=id;sync()}}
  function setPref(k,v){
@@ -131,7 +131,7 @@
  }
  function visibility(){hidden=!!document.hidden;if(hidden){pauseMusic();stopNodes(scheduledFx)}else sync();gains()}
  // Pointerup and touchend cover the iPhone audio unlock; keydown covers a keyboard first action.
- for(const name of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(name,()=>{if(!ready())unlock()}, {capture:true,passive:true});
+ for(const name of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(name,()=>{if(!ready()){if(ctx&&ctx.state!=='running')unlockPending=null;unlock()}}, {capture:true,passive:true});
  document.addEventListener('visibilitychange',visibility);
  window.addEventListener('pagehide',()=>{hidden=true;pauseMusic();stopNodes(scheduledFx);gains()});
  window.addEventListener('pageshow',()=>visibility());
